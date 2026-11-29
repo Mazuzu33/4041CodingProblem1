@@ -11,17 +11,6 @@ public class MoleculeNode extends Node {
         super(name);
     }
 
-    /**
-     * Add's a outgoing reaction node to the current node.
-     * 
-     * @param node the outgoing reaction node
-     * @param weight the time it takes to get to the next node
-     */
-    @Override 
-    public void addOutgoingNeighbor(Node reactionNode, float weight) {
-        super.addOutgoingNeighbor(reactionNode, weight);
-    }
-
     @Override 
     public String toString() {
         return "Type: Molecule\n" + super.toString();

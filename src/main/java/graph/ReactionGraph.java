@@ -13,6 +13,10 @@ public class ReactionGraph {
         nodes = new ArrayList<>();
     }
 
+    public ArrayList<Node> getNodes() {
+        return nodes;
+    }
+
     /**
      * Gets a node from the graph.
      * 
@@ -34,7 +38,7 @@ public class ReactionGraph {
      * @param name the name of the node
      * @param type the type of the node
      */
-    public void addNode(String name, String type) {
+    private void addNode(String name, String type) {
         for (Node node: nodes) {
             if (node.getName().equals(name)){
                 return;
@@ -56,7 +60,7 @@ public class ReactionGraph {
      * @param products the name of the products
      * @param reactionCost the time the reaction takes
      */
-    public void addReaction(String[] reactants, String reactionName, String[] products, float reactionSpeed) {
+    public void addReaction(String[] reactants, String reactionName, String[] products, double reactionSpeed) {
         // Add only reactant nodes which are not already in the graph
         for (String reactant : reactants) {
             addNode(reactant, "molecule");
@@ -77,13 +81,14 @@ public class ReactionGraph {
         for (String product: products) {
             Node curNode = getNode(product);
             reactionNode.addOutgoingNeighbor(curNode, 0);
+            curNode.addIncomingNeighbor(reactionNode, 0);
         }
     }
 
     public String toString() {
         String result = "";
-        for (Node node : nodes) {
-            result += node;
+        for (int i = 0; i < nodes.size(); i++) {
+            result += String.format("------\nNode %d\n") + nodes.get(i);
         }
         return result;
     }
