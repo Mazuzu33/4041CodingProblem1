@@ -1,3 +1,5 @@
+package graph;
+
 public class MoleculeNode extends Node {
 
     /**
@@ -15,8 +17,9 @@ public class MoleculeNode extends Node {
      * @param node the outgoing reaction node
      * @param weight the time it takes to get to the next node
      */
-    public addOutgoingNeighbor(ReactionNode reactionNode, float weight) {
-        super.addOutgoingNeighbor(Map.entry(reactionNode, weight));
+    @Override 
+    public void addOutgoingNeighbor(Node reactionNode, float weight) {
+        super.addOutgoingNeighbor(reactionNode, weight);
     }
 
     @Override 

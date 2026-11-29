@@ -1,3 +1,7 @@
+package graph;
+
+import java.util.ArrayList;
+
 public class ReactionGraph {
     // Store nodes in a array list
     private ArrayList<Node> nodes;
@@ -64,7 +68,7 @@ public class ReactionGraph {
             addNode(product, "molecule");
         }
         // Adds relationships for all nodes
-        reactionNode = getNode(reactionName);
+        ReactionNode reactionNode = (ReactionNode) getNode(reactionName);
         for (String reactant: reactants) {
             Node curNode = getNode(reactant);
                 curNode.addOutgoingNeighbor(reactionNode, reactionSpeed);
@@ -77,9 +81,10 @@ public class ReactionGraph {
     }
 
     public String toString() {
+        String result = "";
         for (Node node : nodes) {
-            System.out.print(node);
+            result += node;
         }
+        return result;
     }
-    
 }

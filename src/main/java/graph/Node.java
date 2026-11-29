@@ -1,3 +1,6 @@
+package graph;
+
+import java.util.ArrayList;
 import java.util.Map;
 
 public abstract class Node {
@@ -11,7 +14,7 @@ public abstract class Node {
      */
     public Node(String name) {
         this.name = name;
-        this.neighbors = new ArrayList<>();
+        this.outgoingNeighbors = new ArrayList<>();
     }
     
     /**

@@ -1,3 +1,8 @@
+package graph;
+
+import java.util.ArrayList;
+import java.util.Map;
+
 public class ReactionNode extends Node {
     // Tracks the nodes needed to reach a reaction node
     private ArrayList<Map.Entry<Node, Float>> incomingNeighbors;
@@ -17,8 +22,9 @@ public class ReactionNode extends Node {
      * @param node the outgoing molecule node
      * @param weight the time it takes to get to the next node
      */
-    public addOutgoingNeighbor(MoleculeNode moleculeNode, float weight) {
-        super.addOutgoingNeighbor(Map.entry(moleculeNode, weight));
+    @Override
+    public void addOutgoingNeighbor(Node moleculeNode, float weight) {
+        super.addOutgoingNeighbor(moleculeNode, weight);
     }
 
     /**
@@ -27,7 +33,7 @@ public class ReactionNode extends Node {
      * @param node the incoming molecule node
      * @param weight the time it takes to get from the incoming node to the current node
      */
-    public addIncomingNeighbor(MoleculeNode moleculeNode, float weight) {
+    public void addIncomingNeighbor(Node moleculeNode, float weight) {
         incomingNeighbors.add(Map.entry(moleculeNode, weight));
     }
 
