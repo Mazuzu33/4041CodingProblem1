@@ -1,8 +1,5 @@
 package graph;
 
-import java.util.ArrayList;
-import java.util.Map;
-
 public class ReactionNode extends Node {
     /**
      * Initializes a ReactionNode's fields.
@@ -13,6 +10,7 @@ public class ReactionNode extends Node {
         super(name);
     }
 
+    @Override
     public String toString() {
         return "Type: Reaction\n" + super.toString();
     }

@@ -2,7 +2,9 @@ package queue;
 
 import java.util.ArrayList;
 import java.util.Map;
-import graph.*;
+
+import graph.Node;
+import graph.ReactionNode;
 
 public class PriorityQueue {
     private ArrayList<Map.Entry<Node, Double>> nodeEntries;
@@ -15,54 +17,50 @@ public class PriorityQueue {
     }
 
     /**
-     * Adds a node and its value to the priority queue.
+     * Adds a node and its value to the priority queue in sorted order.
+     * 
+     * Reaction nodes are only added if their neighbors have all been visited already
      * 
      * @param node the specified node
      * @param value the value of the node, or the time it took to get to the node
+     * @param visited the list containing the visited nodes
      */
-    public void enqueue(Node node, double value) {
+    public void enqueue(Node node, double value, ArrayList<String> visited) {
+        // If the node is a reaction node, check that all of its neighbors have been visited
+        if (node instanceof ReactionNode) {
+            for (Map.Entry<Node, Double> neighbor: node.getIncomingNeighbors()) {
+                    // If a reactant's node has
+                    if (!(visited.contains(neighbor.getKey().getName()))) {
+                        return;
+                    }
+                }
+        }
+        // Add the node while keeping sorted order
+        Map.Entry<Node, Double> curNodeEntry;
+        double curNodeValue;
+        for (int i = 0; i < nodeEntries.size(); i++) {
+            curNodeEntry = nodeEntries.get(i);
+            curNodeValue = curNodeEntry.getValue();
+            if (curNodeValue > value) {
+                nodeEntries.add(i, Map.entry(node, value));
+                return;
+            }
+        }
         nodeEntries.add(Map.entry(node, value));
     }
 
     /**
      * Dequeues the highest prioity entry which has the smallest value associated with a node.
      * 
-     * If the node is a reaction node, all reactants must already be in the visited list as a sub-requirement
-     * 
-     * @param visited list containing the names of visited nodes
      * @return the highest prioirty entry or null if there are no valid entries
      */
-    public Map.Entry<Node,Double> dequeue(ArrayList<String> visited) {
-        boolean missingReactant;
-        ArrayList<Map.Entry<Node, Double>> incomingNeighbors;
-        Map.Entry<Node, Double> minEntry = null;
-        // Find the highest priority node and record it
-        for (Map.Entry<Node, Double> curEntry : nodeEntries) {
-            missingReactant = false;
-            // If curNode is a reaction node, check that all its incoming neighbors are in the visited list
-            if (curEntry.getKey() instanceof ReactionNode) {
-                incomingNeighbors = curEntry.getKey().getIncomingNeighbors();
-                for (Map.Entry<Node, Double> neighbor : incomingNeighbors) {
-                    // If a reactant hasn't been visited, move on to the next node
-                    if (visited.contains(neighbor.getKey().getName()) == false) {
-                        missingReactant = true;
-                        break;
-                    }
-                }
-            }
-            // Move on to the next node if we are missing a reactant
-            if (missingReactant) {
-                continue;
-            }
-            // Update minEntry if it is not the minimum valid entry anymore of if it is null
-            if (minEntry == null || curEntry.getValue() < minEntry.getValue()) {
-                minEntry = curEntry;
-            }
+    public Map.Entry<Node,Double> dequeue() {
+        if (nodeEntries.isEmpty()) {
+            return null;
         }
-        // Remove the specified entry
-        if (minEntry != null) {
-            nodeEntries.remove(minEntry);
-        }
+        // Get the highest priority entry, remove it, and return it
+        Map.Entry<Node, Double> minEntry = nodeEntries.get(0);
+        nodeEntries.remove(minEntry);
         return minEntry;
     }
 

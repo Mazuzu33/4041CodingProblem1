@@ -62,6 +62,7 @@ public abstract class Node {
         return this.outgoingNeighbors;
     }
 
+    @Override
     public String toString() {
         String desc = "Name: " + name + "\nIncoming Neighbors:\n";
         for (Map.Entry<Node, Double> tuple : incomingNeighbors) {

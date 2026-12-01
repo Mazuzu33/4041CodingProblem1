@@ -1,13 +1,14 @@
 package queue;
 
+import java.util.ArrayList;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
-import graph.*;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.util.Map;
-import java.util.ArrayList;
+import graph.MoleculeNode;
+import graph.Node;
+import graph.ReactionNode;
 
 public class PriorityQueueTest {
     /**
@@ -19,15 +20,43 @@ public class PriorityQueueTest {
         assertEquals(0, queue.getNodeEntries().size());
     }
     /**
-     * Tests enqueue operation.
+     * Tests enqueue on a molecule node.
      */
     @Test
-    void testEnqueue() {
+    void testEnqueueMolecule() {
+        ArrayList<String> visited = new ArrayList<>();
         PriorityQueue queue = new PriorityQueue();
         MoleculeNode node = new MoleculeNode("H2O");
-        queue.enqueue(node, 5.0);
+        queue.enqueue(node, 5.0, visited);
         assertEquals(1, queue.getNodeEntries().size());
         assertEquals("H2O", queue.getNodeEntries().get(0).getKey().getName());
+        assertEquals(5.0, queue.getNodeEntries().get(0).getValue());
+    }
+    /**
+     * Tests enqueue on a reaction node with unvisited neighbors.
+     */
+    @Test
+    void testEnqueueReactionUnvisited() {
+        ArrayList<String> visited = new ArrayList<>();
+        PriorityQueue queue = new PriorityQueue();
+        ReactionNode node = new ReactionNode("Hydrolysis");
+        node.addIncomingNeighbor(new MoleculeNode("H2O"), 10.0);
+        queue.enqueue(node, 5.0, visited);
+        assertEquals(0, queue.getNodeEntries().size());
+    }
+     /**
+     * Tests enqueue on a reaction node with visited neighbors.
+     */
+    @Test
+    void testEnqueueReactionVisited() {
+        ArrayList<String> visited = new ArrayList<>();
+        visited.add("H2O");
+        PriorityQueue queue = new PriorityQueue();
+        ReactionNode node = new ReactionNode("Hydrolysis");
+        node.addIncomingNeighbor(new MoleculeNode("H2O"), 10.0);
+        queue.enqueue(node, 5.0, visited);
+        assertEquals(1, queue.getNodeEntries().size());
+        assertEquals("Hydrolysis", queue.getNodeEntries().get(0).getKey().getName());
         assertEquals(5.0, queue.getNodeEntries().get(0).getValue());
     }
     /**
@@ -35,9 +64,8 @@ public class PriorityQueueTest {
      */
     @Test
     void testDequeueEmpty() {
-        ArrayList<String> visited_list = new ArrayList<>();
         PriorityQueue queue = new PriorityQueue();
-        Map.Entry<Node,Double> nodeEntry = queue.dequeue(visited_list);
+        Map.Entry<Node,Double> nodeEntry = queue.dequeue();
         assertEquals(null, nodeEntry);
     }
     /**
@@ -45,11 +73,11 @@ public class PriorityQueueTest {
      */
     @Test
     void testDequeue() {
-        ArrayList<String> visited_list = new ArrayList<>();
+        ArrayList<String> visited = new ArrayList<>();
         PriorityQueue queue = new PriorityQueue();
         MoleculeNode node = new MoleculeNode("H2O");
-        queue.enqueue(node, 5.0);
-        Map.Entry<Node,Double> nodeEntry = queue.dequeue(visited_list);
+        queue.enqueue(node, 5.0, visited);
+        Map.Entry<Node,Double> nodeEntry = queue.dequeue();
         assertEquals(0, queue.getNodeEntries().size());
         assertEquals("H2O", nodeEntry.getKey().getName());
         assertEquals(5.0, nodeEntry.getValue());
@@ -59,65 +87,15 @@ public class PriorityQueueTest {
      */
     @Test
     void testDequeueTwoMoleculeNodes() {
-        ArrayList<String> visited_list = new ArrayList<>();
+        ArrayList<String> visited = new ArrayList<>();
         PriorityQueue queue = new PriorityQueue();
         MoleculeNode node1 = new MoleculeNode("H2O");
         MoleculeNode node2 = new MoleculeNode("SO2");
-        queue.enqueue(node1, 5.0);
-        queue.enqueue(node2, 4.0);
-        Map.Entry<Node,Double> nodeEntry = queue.dequeue(visited_list);
+        queue.enqueue(node1, 5.0, visited);
+        queue.enqueue(node2, 4.0, visited);
+        Map.Entry<Node,Double> nodeEntry = queue.dequeue();
         assertEquals(1, queue.getNodeEntries().size());
         assertEquals("SO2", nodeEntry.getKey().getName());
-        assertEquals(4.0, nodeEntry.getValue());
-    }
-    /**
-     * Tests dequeue operation with a reaction node whose incoming neighbors have not been visited yet.
-     */
-    @Test
-    void testDequeueReactionNodeUnvisitedNeighbors() {
-        ArrayList<String> visited_list = new ArrayList<>();
-        PriorityQueue queue = new PriorityQueue();
-        MoleculeNode node1 = new MoleculeNode("H2O");
-        ReactionNode node2 = new ReactionNode("Hydrolysis");
-        node2.addIncomingNeighbor(node1, 10);
-        queue.enqueue(node2, 4.0);
-        assertEquals(1, queue.getNodeEntries().size());
-        Map.Entry<Node,Double> nodeEntry = queue.dequeue(visited_list);
-        assertEquals(null, nodeEntry);
-    }
-    /**
-     * Tests dequeue operation with a molecule node and a reaction node whose incoming neighbors have not been visited yet.
-     */
-    @Test
-    void testDequeueMoleculeNodeReactionNodeUnvisitedNeighbors() {
-        ArrayList<String> visited_list = new ArrayList<>();
-        PriorityQueue queue = new PriorityQueue();
-        MoleculeNode node1 = new MoleculeNode("H2O");
-        ReactionNode node2 = new ReactionNode("Hydrolysis");
-        node2.addIncomingNeighbor(node1, 10);
-        queue.enqueue(node1, 6.0);
-        queue.enqueue(node2, 4.0);
-        Map.Entry<Node,Double> nodeEntry = queue.dequeue(visited_list);
-        assertEquals(1, queue.getNodeEntries().size());
-        assertEquals("H2O", nodeEntry.getKey().getName());
-        assertEquals(6.0, nodeEntry.getValue());
-    }
-    /**
-     * Tests dequeue operation with a molecule node and a reaction node whose incoming neighbors have been visited
-     */
-    @Test
-    void testDequeueMoleculeNodeReactionNodeVisitedNeighbors() {
-        ArrayList<String> visited_list = new ArrayList<>();
-        visited_list.add("H2O");
-        PriorityQueue queue = new PriorityQueue();
-        MoleculeNode node1 = new MoleculeNode("H2O");
-        ReactionNode node2 = new ReactionNode("Hydrolysis");
-        node2.addIncomingNeighbor(node1, 10);
-        queue.enqueue(node1, 6.0);
-        queue.enqueue(node2, 4.0);
-        Map.Entry<Node,Double> nodeEntry = queue.dequeue(visited_list);
-        assertEquals(1, queue.getNodeEntries().size());
-        assertEquals("Hydrolysis", nodeEntry.getKey().getName());
         assertEquals(4.0, nodeEntry.getValue());
     }
 }

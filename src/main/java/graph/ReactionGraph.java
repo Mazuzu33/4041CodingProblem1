@@ -85,10 +85,11 @@ public class ReactionGraph {
         }
     }
 
+    @Override
     public String toString() {
         String result = "";
         for (int i = 0; i < nodes.size(); i++) {
-            result += String.format("------\nNode %d\n") + nodes.get(i);
+            result += String.format("------\nNode %d\n", i) + nodes.get(i);
         }
         return result;
     }
