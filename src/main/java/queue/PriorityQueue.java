@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import graph.Node;
-import graph.ReactionNode;
 
 public class PriorityQueue {
     private ArrayList<Map.Entry<Node, Double>> nodeEntries;
@@ -19,22 +18,10 @@ public class PriorityQueue {
     /**
      * Adds a node and its value to the priority queue in sorted order.
      * 
-     * Reaction nodes are only added if their neighbors have all been visited already
-     * 
      * @param node the specified node
      * @param value the value of the node, or the time it took to get to the node
-     * @param visited the list containing the visited nodes
      */
-    public void enqueue(Node node, double value, ArrayList<String> visited) {
-        // If the node is a reaction node, check that all of its neighbors have been visited
-        if (node instanceof ReactionNode) {
-            for (Map.Entry<Node, Double> neighbor: node.getIncomingNeighbors()) {
-                    // If a reactant's node has
-                    if (!(visited.contains(neighbor.getKey().getName()))) {
-                        return;
-                    }
-                }
-        }
+    public void enqueue(Node node, double value) {
         // Add the node while keeping sorted order
         Map.Entry<Node, Double> curNodeEntry;
         double curNodeValue;
