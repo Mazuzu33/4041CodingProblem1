@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
+import graph.MoleculeNode;
 import graph.Node;
 import graph.ReactionGraph;
 import graph.ReactionNode;
@@ -18,7 +19,7 @@ public class MultiDijkstra {
      * @param targetProduct the target product
      * @return a string stating the time the shortest path took and the reacitons necessary, or that no path could be found
      */
-    public static String runAlgorithm(ReactionGraph reactionGraph, ArrayList<String> initialReactants, String targetProduct) {
+    public static String runAlgorithm(ReactionGraph reactionGraph, String[] initialReactants, String targetProduct) {
         // Store the shortest times to each node, this will be essential to reconstructing the path later on
         Map<Node,Double> shortestTimes = new HashMap<>();
         // Intialize a visited list and priority queue
@@ -105,8 +106,8 @@ public class MultiDijkstra {
      * @return a string detailing the reactions needed
      */
     public static String reconstructPath(Map<Node,Double> shortestTimes, Node lastNode, ArrayList<String> recordedReactions) {
-        // If the last node is null, we have reached the start of the path.
-        if (lastNode == null) {
+        // If the last node is null or is a molecule node with shortest time 0.0, we have reached the start of the path.
+        if (lastNode == null || ((lastNode instanceof MoleculeNode) && shortestTimes.get(lastNode) == 0)) {
             return "";
         }
         // Record the last node if it was a reaction node as long as it is not already recorded
